@@ -1,5 +1,5 @@
 // The Record button's states (2026-11-28). Desktop only, left of Play.
-//   off        dark green circle, caption REC
+//   off        dark red circle, caption REC
 //   armed      red circle fading in and out, caption WAITING: recording starts on the next Play
 //   recording  solid red circle, caption = time left (red under 10 s)
 // Pause keeps recording (it records what is heard). Stop, Record again, or reaching the limit ends it

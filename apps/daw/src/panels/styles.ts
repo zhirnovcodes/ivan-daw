@@ -18,10 +18,10 @@ export const PANELS_CSS = `
 .ivp-bar button:active:not(:disabled), .ivp-node button:active:not(:disabled) { box-shadow: var(--w95-pressed); }
 .ivp-bar button:focus-visible, .ivp-node button:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
 .ivp-play { min-width: 64px; }
-/* Record (2026-11-28): a circle and the time left. Green = off, fading red = starts on Play, red = recording. */
+/* Record (2026-11-28): a circle and the time left. Dark red = off, fading red = starts on Play, red = recording. */
 .ivp-rec-group { display: inline-flex; align-items: center; gap: 5px; }
 .ivp-bar .ivp-rec { min-width: 0; width: 24px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
-.ivp-rec-dot { width: 12px; height: 12px; border-radius: 50%; background: #006400; }
+.ivp-rec-dot { width: 12px; height: 12px; border-radius: 50%; background: #800000; }
 .ivp-rec-cap { min-width: 4ch; font-variant-numeric: tabular-nums; color: #000; }
 .ivp-rec-cap.warn { color: #E00000; }
 .ivp-rec[data-state="armed"] .ivp-rec-dot { background: #E00000; animation: ivp-rec-fade 0.8s ease-in-out infinite alternate; }
