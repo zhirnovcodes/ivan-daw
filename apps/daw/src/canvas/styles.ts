@@ -4,6 +4,8 @@ export const CANVAS_CSS = `
   font: 13px/1.2 var(--w95-font); color: #000; user-select: none; -webkit-user-select: none; -webkit-font-smoothing: none; }
 .ivd-canvas.panning { cursor: move; }
 .ivd-world { position: absolute; inset: 0; pointer-events: none; transform-origin: 0 0; }
+/* While the camera moves (canvas.ts, moving): slide a drawn layer instead of repainting. */
+.ivd-moving .ivd-world { will-change: transform; }
 .ivd-world > div { position: absolute; inset: 0; pointer-events: none; }
 .ivd-nodes .ivd-node, .ivd-info > *, .ivd-notes .ivd-note { pointer-events: auto; }
 

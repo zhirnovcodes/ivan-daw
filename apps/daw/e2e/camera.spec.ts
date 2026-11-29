@@ -38,3 +38,23 @@ test('right-drag and wheel pan the canvas', async ({ page }) => {
   await page.mouse.wheel(30, 0);
   await expect.poll(camera).toEqual({ x: 150, y: 0, z: 1 });
 });
+
+// 2026-11-29: while the camera moves, the world is a GPU layer (slid, not repainted); once it
+// settles the hint goes, so the windows redraw sharp at the new zoom.
+test('the world is a moving layer only while the camera moves', async ({ page }) => {
+  await page.goto('/?project=sine');
+  const canvas = page.locator('.ivd-canvas');
+  const world = page.locator('.ivd-world');
+  await expect(canvas).toBeVisible();
+  await expect(canvas).not.toHaveClass(/ivd-moving/);
+  await expect(world).toHaveCSS('will-change', 'auto');
+
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('no layout');
+  await page.mouse.move(box.x + 300, box.y + 300);
+  await page.mouse.wheel(30, 0);
+  await expect(canvas).toHaveClass(/ivd-moving/);
+  await expect(world).toHaveCSS('will-change', 'transform');
+  await expect(canvas).not.toHaveClass(/ivd-moving/);
+  await expect(world).toHaveCSS('will-change', 'auto');
+});

@@ -194,6 +194,9 @@ const portLite = (manifest: PortsManifest | undefined, dir: 'in' | 'out'): PortL
 const modOuts = (manifest: PortsManifest | undefined) =>
   (manifest?.ports ?? []).filter((p) => p.kind === 'modulation' && p.direction === 'out');
 
+/** How long after the last camera move the world stays a GPU layer (see `moving`). */
+const MOVE_SETTLE_MS = 200;
+
 export const mountCanvas: MountUi = (root) => {
   ensureStyles();
   const canvas = h('div', 'ivd-canvas');
@@ -244,9 +247,15 @@ export const mountCanvas: MountUi = (root) => {
   let validity = new Map<string, boolean>();
 
   /** Pointer position relative to the canvas's top-left, in screen px. */
+  // The canvas's place on the page, cached: reading it right after a camera move would force a
+  // style recalculation on every pointer event. The page never scrolls, so only a resize moves it.
+  let canvasRect: DOMRect | undefined;
+  const forgetRect = (): void => {
+    canvasRect = undefined;
+  };
   const screenPt = (e: { clientX: number; clientY: number }): Pt => {
-    const r = canvas.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
+    canvasRect ??= canvas.getBoundingClientRect();
+    return { x: e.clientX - canvasRect.left, y: e.clientY - canvasRect.top };
   };
   /** Pointer position in world px. */
   const rel = (e: PointerEvent): Pt => toWorld(screenPt(e), camera.peek());
@@ -333,7 +342,11 @@ export const mountCanvas: MountUi = (root) => {
       scrollbars.update();
     });
   };
-  const resizeObs = new ResizeObserver(scheduleScrollbars);
+  const resizeObs = new ResizeObserver(() => {
+    forgetRect();
+    scheduleScrollbars();
+  });
+  window.addEventListener('resize', forgetRect);
   resizeObs.observe(canvas);
   const viewCenter = (): Pt => ({ x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 });
 
@@ -597,8 +610,23 @@ export const mountCanvas: MountUi = (root) => {
   zoomOut.addEventListener('click', () => zoomAt(viewCenter(), -KEY_STEP, fit));
   zoomIn.addEventListener('click', () => zoomAt(viewCenter(), KEY_STEP, fit));
 
+  // While the camera moves, the world is its own GPU layer: it is drawn once and slid / scaled,
+  // not repainted every frame (slow on phones: every window has several inset shadows). A pinch
+  // may look soft until MOVE_SETTLE_MS after the last move; then the hint goes and it redraws sharp.
+  let settle: ReturnType<typeof setTimeout> | undefined;
+  let firstCamera = true;
+  const moving = (): void => {
+    canvas.classList.add('ivd-moving');
+    clearTimeout(settle);
+    settle = setTimeout(() => {
+      settle = undefined;
+      canvas.classList.remove('ivd-moving');
+    }, MOVE_SETTLE_MS);
+  };
   const stopCamera = effect(() => {
     const c = camera.value;
+    if (firstCamera) firstCamera = false;
+    else moving();
     world.style.transform = `translate(${-c.x * c.z}px, ${-c.y * c.z}px) scale(${c.z})`;
     zoomLabel.textContent = `${Math.round(c.z * 100)}%`;
     scheduleScrollbars();
@@ -1236,6 +1264,8 @@ export const mountCanvas: MountUi = (root) => {
     stopScrollProject();
     cancelAnimationFrame(scrollFrame);
     resizeObs.disconnect();
+    window.removeEventListener('resize', forgetRect);
+    clearTimeout(settle);
     scrollbars.dispose();
     stopNotes();
     closeConn();
