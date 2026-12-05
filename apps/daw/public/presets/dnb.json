@@ -35,7 +35,7 @@
           "name": "Beatality",
           "bpm": 120,
           "loop": 16,
-          "slices": 1,
+          "slices": 2,
           "attack": 8,
           "volume": 1,
           "panMin": -0.6,
@@ -48,28 +48,28 @@
             "globalChance": 0.61,
             "beatMin": -2,
             "beatMax": 1,
-            "delayPower": 0.3404100673317909,
-            "delayChance": 0.3478797456026077,
-            "reverbPower": 0.5384027320623398,
-            "reverbChance": 0.5660870274305343,
-            "reversePower": 0.22586025775671006,
-            "reverseChance": 0.0804392342567444,
-            "filterPower": 0.3910970940589905,
-            "filterChance": 0.24739514791965483,
-            "flangerPower": 0.6234965483427047,
-            "flangerChance": 0.40595414775609967,
-            "trancePower": 0.8617970107316971,
-            "tranceChance": 0.35128425991535184,
-            "shiftPower": 0.24009746901988985,
-            "shiftChance": 0.5009257563352585
+            "delayPower": 0.9533425729155541,
+            "delayChance": 0.29126590716838835,
+            "reverbPower": 0.6609604414105416,
+            "reverbChance": 0.11110706639289857,
+            "reversePower": 0.6248689838051796,
+            "reverseChance": 0.21424628591537476,
+            "filterPower": 0.3290817743301392,
+            "filterChance": 0.4133579540252685,
+            "flangerPower": 0.21700848470926287,
+            "flangerChance": 0.16291107189655302,
+            "trancePower": 0.42591958498954774,
+            "tranceChance": 0.49423774522542946,
+            "shiftPower": 0.7850693999052047,
+            "shiftChance": 0.5147437083125114
           },
           "repeat": {
             "enabled": true,
-            "sizeMin": -2,
-            "sizeMax": -2,
-            "length": 0,
-            "chance": 0.46268957912921915,
-            "mix": 0.17985506594181058,
+            "sizeMin": -3,
+            "sizeMax": 0,
+            "length": -1,
+            "chance": 0.11177633893489838,
+            "mix": 0.4949596184492111,
             "positions": [true, false, true, false, true, false, true, false]
           },
           "chaos": {
@@ -158,9 +158,9 @@
       },
       "state": {
         "pluginId": "com.ivandaw.note-hold",
-        "pluginVersion": "0.0.1",
+        "pluginVersion": "0.0.2",
         "data": {
-          "note": 36
+          "on": true
         }
       }
     },
@@ -182,7 +182,7 @@
           "name": "Beatality",
           "bpm": 120,
           "loop": 16,
-          "slices": 3,
+          "slices": -1,
           "attack": 2,
           "volume": 1,
           "panMin": -0.55,
@@ -195,29 +195,29 @@
             "globalChance": 0.36,
             "beatMin": -2,
             "beatMax": 0,
-            "delayPower": 0.5234952342391015,
-            "delayChance": 0.09230879527330399,
-            "reverbPower": 0.25431638576984406,
-            "reverbChance": 0.4053466665744781,
-            "reversePower": 0.7824733041882516,
-            "reverseChance": 0.21349563634395596,
-            "filterPower": 0.7838792625784874,
-            "filterChance": 0.3439698239564895,
-            "flangerPower": 0.5742471047639847,
-            "flangerChance": 0.21148402202129363,
-            "trancePower": 0.5042576861739159,
-            "tranceChance": 0.30670441079139704,
-            "shiftPower": 0.1048869777083397,
-            "shiftChance": 0.4860709960460662
+            "delayPower": 0.64810940990448,
+            "delayChance": 0.447651968717575,
+            "reverbPower": 0.9069381886363029,
+            "reverbChance": 0.2663821509480476,
+            "reversePower": 0.30673661776781086,
+            "reverseChance": 0.32816274952888486,
+            "filterPower": 0.8042520405888558,
+            "filterChance": 0.21444256055355068,
+            "flangerPower": 0.7061389317750931,
+            "flangerChance": 0.35004088413715356,
+            "trancePower": 0.3413647284746171,
+            "tranceChance": 0.4965042216181754,
+            "shiftPower": 0.21560997818708422,
+            "shiftChance": 0.5062621820569038
           },
           "repeat": {
             "enabled": true,
-            "sizeMin": 0,
-            "sizeMax": 0,
+            "sizeMin": -2,
+            "sizeMax": -1,
             "length": 0,
-            "chance": 0.36007302081584935,
-            "mix": 0.4868417620658875,
-            "positions": [false, false, true, true, false, false, true, true]
+            "chance": 0.10639079093933106,
+            "mix": 0.06586450099945068,
+            "positions": [true, true, false, true, false, true, false, true]
           },
           "chaos": {
             "trigger": "loop",
@@ -417,7 +417,7 @@
             "delayDw1": 0.60625,
             "delayTime1": 0.7735577,
             "filterDw2": 1,
-            "filterPos2": 0,
+            "filterPos2": 0.475,
             "reverbDw2": 0.3,
             "reverbFeedback2": 0.2,
             "delayDw2": 0.2,
@@ -448,7 +448,7 @@
             "osc1Attack": 0,
             "osc1Release": 0.36046511627906974,
             "osc2Attack": 0,
-            "osc2Release": 0.0237797,
+            "osc2Release": 0.12790697674418605,
             "unisonValue": 0.4714285714285714,
             "unisonVoices": 2,
             "mixType": 1,
@@ -460,13 +460,13 @@
             "lfo3Retrig": 0,
             "lfo3Offset": 0,
             "osc1Oct": 2,
-            "osc2Oct": 0,
+            "osc2Oct": -1,
             "osc1Detune": 0,
             "osc2Detune": 0,
             "osc1Sustain": 1,
             "osc1Decay": 0.569767441860465,
             "osc2Sustain": 0.5930232558139535,
-            "osc2Decay": 0.08139534883720931
+            "osc2Decay": 0.313953488372093
           },
           "fxOrder": [[2, 0, 1], [2, 0, 1]]
         }
@@ -677,7 +677,7 @@
     }
   ],
   "view": {
-    "x": -122,
+    "x": 148,
     "y": -1002.0368956743006,
     "z": 1
   }

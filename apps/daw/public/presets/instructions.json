@@ -1,0 +1,85 @@
+{
+  "format": "ivandaw.project",
+  "version": 1,
+  "transport": {
+    "bpm": 120,
+    "numerator": 4,
+    "denominator": 4
+  },
+  "nodes": [
+    {
+      "id": "master",
+      "plugin": "builtin.master",
+      "x": 1473,
+      "y": 304,
+      "gain": 1,
+      "pan": 0,
+      "bypass": false,
+      "params": {}
+    }
+  ],
+  "cables": [],
+  "notes": [
+    {
+      "id": "s10",
+      "x": 392,
+      "y": 36,
+      "w": 302,
+      "h": 126,
+      "text": "Welcome to my DAW! Let’s create music together!\nFollow the instructions, or select an <https://ivancodes.dev/daw/>empty project</>\nSelect a BPM that you like on the panel above\nYou can scroll the page and zoom it in and out\n"
+    },
+    {
+      "id": "s11",
+      "x": 385,
+      "y": 217,
+      "w": 306,
+      "h": 216,
+      "text": "1 - Let’s start with some tunes\nClick on Add Plugin, and select Axolotl Pad\nIt’s an instrument, meaning it won’t play without midi notes\nFor that add another plugin - Banana Chords - it generates a random set of chords for our track\nConnect (drag and drop) Banana Chord’s MIDI OUT to Axolotl’s MIDI IN\n\n\nPress Play and enjoy\n"
+    },
+    {
+      "id": "s12",
+      "x": 388,
+      "y": 474,
+      "w": 293,
+      "h": 126,
+      "text": "2 - In Axolotl plugin you can change presets by clicking < and selecting one of the presets from a list. Click OPEN\nTry changing some other knobs!\n"
+    },
+    {
+      "id": "s13",
+      "x": 379,
+      "y": 654,
+      "w": 305,
+      "h": 108,
+      "text": "3 - In Banana Chords you can change Loop (chord progression size), min and max length (size of one chord) and press SHUFFLE to change chord progression"
+    },
+    {
+      "id": "s14",
+      "x": 375,
+      "y": 824,
+      "w": 304,
+      "h": 122,
+      "text": "4 - now add some beats! Add Beatality plugin\nChange preset by clicking LOAD button at the bottom (I recommend selecting the one with closer BPM to your project’s)\n"
+    },
+    {
+      "id": "s15",
+      "x": 385,
+      "y": 994,
+      "w": 300,
+      "h": 180,
+      "text": "5 - if you want to add some bass - add a Brimstone Bass plugin. It also needs some midi instruments, so add Choco Arperio - it’s an arpegiator. Connect Choco Arpegio MIDI IN to Banana Chords MIDI OUT. And then - Choco Arpegio MIDI OUT to Brimstone’ MIDI IN."
+    },
+    {
+      "id": "s16",
+      "x": 393,
+      "y": 1228,
+      "w": 300,
+      "h": 180,
+      "text": "6 - You can record up to 5 minutes of your session by clicking REC button"
+    }
+  ],
+  "view": {
+    "x": 111,
+    "y": -143.5,
+    "z": 1
+  }
+}

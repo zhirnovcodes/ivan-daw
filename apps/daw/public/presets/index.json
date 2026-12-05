@@ -83,5 +83,25 @@
     "name": "ChakaponiTechno150",
     "mobile": true,
     "file": "chakaponitechno150.mobile.json"
+  },
+  {
+    "name": "Instructions",
+    "mobile": false,
+    "file": "instructions.json"
+  },
+  {
+    "name": "Instructions",
+    "mobile": true,
+    "file": "instructions.mobile.json"
+  },
+  {
+    "name": "HipHop",
+    "mobile": true,
+    "file": "hiphop.mobile.json"
+  },
+  {
+    "name": "DNB",
+    "mobile": true,
+    "file": "dnb.mobile.json"
   }
 ]

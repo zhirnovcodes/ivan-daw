@@ -10,8 +10,8 @@
     {
       "id": "master",
       "plugin": "builtin.master",
-      "x": 1473,
-      "y": 304,
+      "x": 1041,
+      "y": 259,
       "gain": 1,
       "pan": 0,
       "bypass": false,
@@ -26,11 +26,11 @@
       "y": 255,
       "w": 300,
       "h": 180,
-      "text": "Try adding plugins to the DAW by pressing Add Plugin. You would need a midi instrument and audio instrument"
+      "text": "Welcome to my DAW! If you wanna know how to use it, go to <https://ivancodes.dev/daw/?preset=Instructions>Instructions Setup </>"
     }
   ],
   "view": {
-    "x": 111,
+    "x": 209,
     "y": 0,
     "z": 1
   }

@@ -35,7 +35,7 @@
           "name": "Beatality",
           "bpm": 120,
           "loop": 16,
-          "slices": -2,
+          "slices": 2,
           "attack": 8,
           "volume": 1,
           "panMin": -0.6,
@@ -48,28 +48,28 @@
             "globalChance": 0.61,
             "beatMin": -2,
             "beatMax": 1,
-            "delayPower": 0.8988352364420891,
-            "delayChance": 0.2578337393403053,
-            "reverbPower": 0.14938362265825272,
-            "reverbChance": 0.5017461103796959,
-            "reversePower": 0.11487706894874573,
-            "reverseChance": 0.26562578296661377,
-            "filterPower": 0.11346664797067643,
-            "filterChance": 0.23662269473075864,
-            "flangerPower": 0.6688337743639946,
-            "flangerChance": 0.31193496596813197,
-            "trancePower": 0.42869143189191816,
-            "tranceChance": 0.440491714477539,
-            "shiftPower": 0.8649551306724549,
-            "shiftChance": 0.3381719173789024
+            "delayPower": 0.3095440704822541,
+            "delayChance": 0.14426968532800674,
+            "reverbPower": 0.9521048086285592,
+            "reverbChance": 0.3174919275641441,
+            "reversePower": 0.7853135925054551,
+            "reverseChance": 0.20141302585601806,
+            "filterPower": 0.5921033459305763,
+            "filterChance": 0.28707522928714746,
+            "flangerPower": 0.8725529642820359,
+            "flangerChance": 0.39995823758840554,
+            "trancePower": 0.809425263774395,
+            "tranceChance": 0.3641205322146415,
+            "shiftPower": 0.5876555446863175,
+            "shiftChance": 0.5499581905603408
           },
           "repeat": {
             "enabled": true,
             "sizeMin": -2,
-            "sizeMax": 0,
-            "length": 0,
-            "chance": 0.3470816519260407,
-            "mix": 0.2889722442626953,
+            "sizeMax": -1,
+            "length": -1,
+            "chance": 0.5290014599561692,
+            "mix": 0.46960790455341334,
             "positions": [true, false, true, false, true, false, true, false]
           },
           "chaos": {
@@ -158,9 +158,9 @@
       },
       "state": {
         "pluginId": "com.ivandaw.note-hold",
-        "pluginVersion": "0.0.1",
+        "pluginVersion": "0.0.2",
         "data": {
-          "note": 36
+          "on": true
         }
       }
     },
@@ -615,60 +615,12 @@
       "y": -977,
       "w": 300,
       "h": 180,
-      "text": "Press Play and enjoy the tunes\n\nPress Rec button to start recording (for now only 5 mins of recording is allowed)"
-    },
-    {
-      "id": "s3",
-      "x": -177,
-      "y": -244,
-      "w": 300,
-      "h": 180,
-      "text": "Press SHUFFLE to change chords progression"
-    },
-    {
-      "id": "s4",
-      "x": 1289,
-      "y": -772,
-      "w": 300,
-      "h": 180,
-      "text": "Press the < button on the Brimstone plugin screen, and select a preset"
-    },
-    {
-      "id": "s5",
-      "x": 1273,
-      "y": -334,
-      "w": 300,
-      "h": 180,
-      "text": "Press the < button on the Axolotl plugin screen, and select a preset"
-    },
-    {
-      "id": "s7",
-      "x": 885,
-      "y": -1036,
-      "w": 300,
-      "h": 180,
-      "text": "Try rotating some of the knobs"
-    },
-    {
-      "id": "s8",
-      "x": 85,
-      "y": 597,
-      "w": 300,
-      "h": 180,
-      "text": "Press Load and try other preset"
-    },
-    {
-      "id": "s9",
-      "x": 102,
-      "y": 1231,
-      "w": 300,
-      "h": 180,
-      "text": "Try preset \"Im a table\". Press \"LOAD\" and double ckick on it"
+      "text": "For now, functions are limited for the Mobile browser:(\nI recommend switching to your computer’s browser.\n\nPlay and enjoy the tunes!\nZoom in and out. Scroll page up and down"
     }
   ],
   "view": {
-    "x": 334.247272072168,
-    "y": -1145.5,
+    "x": 310.5926538817845,
+    "y": -1138.5529776359263,
     "z": 1
   }
 }
