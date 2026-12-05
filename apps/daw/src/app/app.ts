@@ -202,7 +202,7 @@ export async function boot(): Promise<App> {
   }
   if (mode.value === 'dev') mountPresetPanel(ui.shell);
   mountCanvas(ui.canvas);
-  if (!isMobile.value) mountAddMenu(ui.menu);
+  if (!isMobile.value || mode.value === 'dev') mountAddMenu(ui.menu);
   // Plugins with a manifest.ui show their own UI inside their node box.
   const mountedUis = new Map<string, Mounted>();
   effect(() => {

@@ -16,6 +16,21 @@ test('a sticky note: create, format, move, delete', async ({ page }) => {
   const notes = () => page.evaluate(() => window.__ivandaw?.project().notes);
   expect((await notes())?.[0]?.text).toBe('**hi** <https://example.com/a>');
 
+  // One click in the text edits it; keys go to the note, not the canvas (a selected plugin stays).
+  await page.locator('.ivd-node[data-node="n3"] .ivd-header').click();
+  const nodes = () => page.evaluate(() => window.__ivandaw?.project().nodes.length);
+  const nodeCount = await nodes();
+  await note.locator('b').click();
+  await expect(note.locator('textarea')).toBeFocused();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' x');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Delete');
+  expect((await notes())?.[0]?.text).toBe('**hi** <https://example.com/a> ');
+  expect(await nodes()).toBe(nodeCount);
+  await page.keyboard.press('Escape');
+  await expect(note.locator('textarea')).toHaveCount(0);
+
   const bar = await note.locator('.w95-titlebar').boundingBox();
   if (!bar) throw new Error('no title bar');
   const before = (await notes())?.[0];

@@ -1,7 +1,7 @@
 // The top panel (v1.2): Play / Pause, Stop, BPM, beat readout and a copy of Master's Volume / Pan on the left;
 // Add plugin and Sticky note on the right. Design: docs/v1.2-redesign.md, "3. Fixed panels".
 // Mobile mode (2026-11-26): two rows (Play, Stop, BPM − +, beat; then Master Volume and Pan),
-// no Add plugin or Sticky note. The shell's `ivd-mobile` class sets the layout (panels/styles.ts).
+// no Add plugin or Sticky note (mobile + dev: small ones under the panel). The shell's `ivd-mobile` class sets the layout (panels/styles.ts).
 // Record (2026-11-28): circle + time left, before Play with a separator, desktop only
 // (recordButton.ts).
 
@@ -97,8 +97,17 @@ export const mountTransportBar: MountUi = (root) => {
   const noteBtn = iconBtn('Sticky note', ICON_STICKY_NOTE);
   noteBtn.dataset.ivpNote = '';
   let rec: ReturnType<typeof createRecordButton> | undefined;
-  if (mobile) bar.append(playBtn, stopBtn, bpmWrap, beat, master);
-  else {
+  // Mobile + dev (2026-12-05): small Add plugin and Sticky note buttons just under the panel, right.
+  let mobileAdd: HTMLElement | undefined;
+  if (mobile) {
+    bar.append(playBtn, stopBtn, bpmWrap, beat, master);
+    if (mode.peek() === 'dev') {
+      mobileAdd = h('div', 'ivp-mobile-add');
+      mobileAdd.setAttribute('role', 'toolbar');
+      mobileAdd.setAttribute('aria-label', 'Add');
+      mobileAdd.append(addBtn, noteBtn);
+    }
+  } else {
     rec = createRecordButton();
     bar.append(
       ...rec.els,
@@ -118,6 +127,7 @@ export const mountTransportBar: MountUi = (root) => {
   addBtn.disabled = mode.peek() === 'play';
   noteBtn.disabled = mode.peek() === 'play';
   root.appendChild(bar);
+  if (mobileAdd) root.appendChild(mobileAdd);
 
   // Play waits until every plugin has loaded (or failed). Pause is never blocked.
   const loading = computed(() => anyLoading(project.value.nodes, nodeStatus.value));
@@ -220,5 +230,6 @@ export const mountTransportBar: MountUi = (root) => {
     rec?.dispose();
     document.removeEventListener('keydown', onKey);
     bar.remove();
+    mobileAdd?.remove();
   };
 };

@@ -15,10 +15,19 @@ export type Mode = 'edit' | 'play' | 'dev';
  */
 export type Rules = Mode | 'mobile';
 
-export const rulesFor = (mode: Mode, mobile: boolean): Rules => (mobile ? 'mobile' : mode);
+/** Mobile + dev (2026-12-05) keeps the dev rules: plugins move, cables and ARM links can be edited. */
+export const rulesFor = (mode: Mode, mobile: boolean): Rules =>
+  mobile && mode !== 'dev' ? 'mobile' : mode;
 
 /** Whether the wiring is locked: play-only and mobile. */
 export const wiringLocked = (mode: Rules): boolean => mode === 'play' || mode === 'mobile';
+
+/**
+ * Whether sticky notes are read-only (2026-12-05): in play mode, and on mobile unless the mode is dev.
+ * Desktop edit / dev and mobile + dev can edit, move and resize notes.
+ */
+export const notesLocked = (mode: Mode, mobile: boolean): boolean =>
+  mode === 'play' || (mobile && mode !== 'dev');
 
 /**
  * What a pointer-down becomes in this mode, or undefined to ignore it.

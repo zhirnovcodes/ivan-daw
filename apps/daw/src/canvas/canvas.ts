@@ -82,7 +82,7 @@ import {
 import { armName, displayNames } from './names';
 import { mountNotes } from './notes';
 import { renderNoteText } from './noteText';
-import { permits, playTarget, rulesFor, wiringLocked } from './playOnly';
+import { notesLocked, permits, playTarget, rulesFor, wiringLocked } from './playOnly';
 import { extentsOf, mountScrollbars, SCROLLBAR_CSS } from './scrollbars';
 import { canvasServices } from './services';
 import { CANVAS_CSS } from './styles';
@@ -388,9 +388,21 @@ export const mountCanvas: MountUi = (root) => {
             fitting = false;
             return true;
           }
+          // Mobile + dev: everything but the empty canvas works as on desktop (move windows, drag
+          // cables and ARM links, plugin controls); a finger on the empty canvas still pans and pinches.
+          // Any such press ends the auto-fit, so moving a window doesn't re-fit the view under the finger.
+          if (rules !== 'mobile') {
+            if (t === canvas) return false;
+            fitting = false;
+            return true;
+          }
           // Title bar controls (on / off, ?, –) and the info note's X work on every window.
           if (t.closest('.ivd-node > .w95-titlebar, .ivd-info-note > .w95-titlebar')) {
             return t.closest('input, button:not(:disabled)') !== null;
+          }
+          // Sticky notes: links always work; editable notes (mobile + dev) keep their taps and drags.
+          if (t.closest('.ivd-note')) {
+            return t.closest('a') !== null || !notesLocked(mode.peek(), mobile);
           }
           const node = t.closest('.ivd-node');
           if (!node || node.classList.contains('ivd-covered')) return false;
@@ -750,7 +762,8 @@ export const mountCanvas: MountUi = (root) => {
    * the camera. Runs on every update, since the parameter strip can be added later.
    */
   function syncCover(v: NodeView): void {
-    const covered = mobile && coveredOnMobile(v.plugin, v.manifest);
+    // Mobile + dev uncovers every window, so its ports and controls can be used.
+    const covered = rules === 'mobile' && coveredOnMobile(v.plugin, v.manifest);
     v.el.classList.toggle('ivd-covered', covered);
     // The title bar stays live (on / off, ?, –); the cover starts below it.
     for (const c of v.el.children) {

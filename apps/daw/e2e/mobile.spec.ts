@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openDemo } from './helpers';
+import { drag, openDemo, portDot } from './helpers';
 
 // Mobile version (2026-11-26, ?mobile=true): play-only for touch screens. A drag anywhere pans the camera, plugin
 // windows are covered (unless the catalog says mobileCover: false), Master stays usable.
@@ -89,6 +89,105 @@ test('?mobile=true is mobile whatever the mode; ?mobile=false is desktop', async
   await openDemo(page, '/?project=sine&mobile=false');
   expect(await page.evaluate(() => window.__ivandaw?.mobile())).toBe(false);
   await expect(page.locator('html')).not.toHaveClass(/ivd-mobile/);
+});
+
+test('mobile + dev: small Add plugin and Sticky note under the top panel; notes edit on tap', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openDemo(page, '/?project=sine&mode=dev&mobile=true');
+  const add = page.getByRole('button', { name: 'Add plugin' });
+  const sticky = page.getByRole('button', { name: 'Sticky note' });
+  await expect(add).toBeVisible();
+  await expect(sticky).toBeVisible();
+  // Under the panel, right-aligned with it, and small.
+  const top = await page.locator('#ivd-top').boundingBox();
+  const box = await sticky.boundingBox();
+  if (!top || !box) throw new Error('no boxes');
+  expect(box.y).toBeGreaterThanOrEqual(top.y + top.height);
+  expect(Math.abs(box.x + box.width - (top.x + top.width))).toBeLessThan(2);
+  expect(box.height).toBeLessThanOrEqual(32);
+
+  await page.screenshot({ path: 'test-results/mobile-dev-add.png' });
+  await add.click();
+  const item = page.locator('.ivp-menu button[data-plugin]').first();
+  await expect(item).toBeVisible();
+  const before = await page.evaluate(() => window.__ivandaw?.project().nodes.length ?? 0);
+  await item.click();
+  await expect
+    .poll(() => page.evaluate(() => window.__ivandaw?.project().nodes.length))
+    .toBe(before + 1);
+
+  await sticky.click();
+  await expect(page.locator('.ivd-note textarea')).toBeFocused();
+  await page.keyboard.type('hello');
+  expect(await page.evaluate(() => window.__ivandaw?.project().notes?.[0]?.text)).toBe('hello');
+});
+
+test('mobile + dev: plugins move, cables can be removed and drawn, nothing is covered', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openDemo(page, '/?project=sine&mode=dev&mobile=true');
+  await expect(page.locator('.ivd-covered')).toHaveCount(0);
+  const project = () => page.evaluate(() => window.__ivandaw?.project());
+  const camera = () => page.evaluate(() => window.__ivandaw?.camera());
+
+  // The title bar moves the window (down, clear of the note generator); the camera stays put.
+  const cam = await camera();
+  const before = (await project())?.nodes.find((n) => n.id === 'n2');
+  const box = await page.locator('.ivd-node[data-node="n2"] .ivd-header').boundingBox();
+  if (!box) throw new Error('no header');
+  await page.mouse.move(box.x + 60, box.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 60, box.y + 120, { steps: 6 });
+  await page.mouse.up();
+  const after = (await project())?.nodes.find((n) => n.id === 'n2');
+  expect(after?.y).toBeGreaterThan(before?.y ?? 0);
+  expect(await camera()).toEqual(cam);
+
+  // Pick cable c1 (n1 → n2) and delete it.
+  await page.locator('.ivd-cable-g[data-cable="c1"] .ivd-hit').click({ force: true });
+  await page.keyboard.press('Delete');
+  expect((await project())?.cables.map((c) => c.id)).toEqual(['c2']);
+
+  // Draw it again from the note generator's output to the synth's input.
+  await drag(page, portDot('n1', 'out', 'out'), portDot('n2', 'in', 'in'));
+  const cables = (await project())?.cables ?? [];
+  expect(cables).toHaveLength(2);
+  expect(cables.some((c) => c.from.node === 'n1' && c.to.node === 'n2')).toBe(true);
+});
+
+test('mobile + dev: plugins can be edited (parameters, volume, on / off, remove)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openDemo(page, '/?project=sine&mode=dev&mobile=true');
+  const project = () => page.evaluate(() => window.__ivandaw?.project());
+  const n2 = page.locator('.ivd-node[data-node="n2"]');
+  const node = async (id: string) => (await project())?.nodes.find((n) => n.id === id);
+
+  // A real pointer drag along a slider (fill() would skip the touch handler).
+  const slide = async (sel: string): Promise<void> => {
+    const b = await n2.locator(sel).boundingBox();
+    if (!b) throw new Error(`no ${sel}`);
+    await page.mouse.move(b.x + 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width - 2, b.y + b.height / 2, { steps: 6 });
+    await page.mouse.up();
+  };
+  const levelBefore = (await node('n2'))?.params.level;
+  await slide('.ivp-prow[data-param="level"] input');
+  expect((await node('n2'))?.params.level).not.toBe(levelBefore);
+  await slide('input[data-control="gain"]');
+  expect((await node('n2'))?.gain).not.toBe(1);
+
+  await n2.locator('.ivd-onoff').click();
+  expect((await node('n2'))?.bypass).toBe(true);
+  // At this width Master's window overlaps the synth's X, so click the button itself.
+  await expect(n2.getByRole('button', { name: 'Remove plugin' })).toBeEnabled();
+  await n2.getByRole('button', { name: 'Remove plugin' }).dispatchEvent('click');
+  expect(await node('n2')).toBeUndefined();
 });
 
 test.describe('on a touch screen', () => {

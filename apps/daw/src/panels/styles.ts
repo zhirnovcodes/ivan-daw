@@ -119,4 +119,17 @@ export const PANELS_CSS = `
 .ivd-mobile .ivp-master { width: 100%; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ivd-mobile .ivp-master-row span { width: auto; }
 .ivd-mobile .ivp-master-row input { height: 24px; touch-action: none; }
+/* Mobile + dev (2026-12-05): small Add plugin / Sticky note buttons under the top panel, on the right.
+   #ivd-top is the positioned parent, so top: 100% is its bottom edge. */
+.ivp-mobile-add { position: absolute; top: 100%; right: 0; margin-top: 4px; display: flex; gap: 4px;
+  font: 12px/1.2 var(--w95-font); -webkit-font-smoothing: none; }
+.ivp-mobile-add .ivp-icon-btn { display: flex; align-items: center; gap: 4px; height: 28px; padding: 2px 6px;
+  font: inherit; color: #000; background: var(--w95-face); border: 0; border-radius: 0; box-shadow: var(--w95-raised);
+  cursor: pointer; touch-action: manipulation; }
+.ivp-mobile-add .ivp-icon-btn:active { box-shadow: var(--w95-pressed); }
+.ivp-mobile-add .ivp-icon, .ivp-mobile-add .ivp-icon svg { width: 20px; height: 20px; }
+/* The add menu opens under those buttons. */
+.ivd-mobile .ivp-menu { top: calc(max(44px, calc(env(safe-area-inset-top) + 8px)) + 112px);
+  right: max(8px, env(safe-area-inset-right)); max-height: 60vh; }
+.ivd-mobile .ivp-menu button { min-height: 36px; }
 `;

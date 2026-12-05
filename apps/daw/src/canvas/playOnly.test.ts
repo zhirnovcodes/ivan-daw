@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { permits, playTarget, wiringLocked } from './playOnly';
+import { notesLocked, permits, playTarget, rulesFor, wiringLocked } from './playOnly';
 
 const header = { kind: 'header' as const, node: 'n1', nodePos: { x: 0, y: 0 } };
 const out = { kind: 'outPort' as const, ref: { node: 'n1', port: 'out' } };
@@ -52,5 +52,21 @@ describe('play-only canvas rules', () => {
     expect(wiringLocked('mobile')).toBe(true);
     expect(wiringLocked('edit')).toBe(false);
     expect(wiringLocked('dev')).toBe(false);
+  });
+
+  it('mobile is stricter whatever the mode, except dev', () => {
+    expect(rulesFor('edit', true)).toBe('mobile');
+    expect(rulesFor('play', true)).toBe('mobile');
+    expect(rulesFor('dev', true)).toBe('dev');
+    expect(rulesFor('edit', false)).toBe('edit');
+  });
+
+  it('notes are editable on desktop edit / dev and on mobile + dev only', () => {
+    expect(notesLocked('edit', false)).toBe(false);
+    expect(notesLocked('dev', false)).toBe(false);
+    expect(notesLocked('dev', true)).toBe(false);
+    expect(notesLocked('edit', true)).toBe(true);
+    expect(notesLocked('play', false)).toBe(true);
+    expect(notesLocked('play', true)).toBe(true);
   });
 });

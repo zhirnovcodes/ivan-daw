@@ -1,7 +1,7 @@
 // v1.2 sticky notes on the canvas: the top layer of the world, so they pan and zoom with it and cover
 // everything else. Design: docs/v1.2-redesign.md, "2. Layers" and "5. Sticky notes".
 //
-// Title bar drag moves a note, the bottom-right grip resizes it, double-click edits the raw text,
+// Title bar drag moves a note, the bottom-right grip resizes it, a click in the text edits it raw,
 // click outside or Esc shows it formatted again. Play-only: shown and links work, nothing else.
 
 import { effect } from '@preact/signals-core';
@@ -10,7 +10,7 @@ import { titleBar } from '../panels/w95';
 import { editNote, moveNote, removeNote, resizeNote, setNoteText } from '../store/actions';
 import { camera, editingNote, isMobile, mode, project } from '../store/store';
 import { renderNoteText } from './noteText';
-import { rulesFor, wiringLocked } from './playOnly';
+import { notesLocked } from './playOnly';
 
 interface NoteView {
   el: HTMLDivElement;
@@ -42,7 +42,7 @@ function drag(
 
 export function mountNotes(layer: HTMLElement): () => void {
   const views = new Map<string, NoteView>();
-  const readOnly = (): boolean => wiringLocked(rulesFor(mode.peek(), isMobile.peek()));
+  const readOnly = (): boolean => notesLocked(mode.peek(), isMobile.peek());
 
   function build(note: Note): NoteView {
     const el = document.createElement('div');
@@ -84,9 +84,11 @@ export function mountNotes(layer: HTMLElement): () => void {
         drag(e, grip, (dx, dy) => resizeNote(note.id, n.w + dx, n.h + dy));
       });
       el.append(grip);
-      body.addEventListener('dblclick', (e) => {
+      // One click (or tap) in the text opens the editor and takes the keyboard, so typing never
+      // reaches the canvas shortcuts.
+      body.addEventListener('click', (e) => {
         if ((e.target as HTMLElement).closest('a')) return;
-        editNote(note.id);
+        if (editingNote.peek() !== note.id) editNote(note.id);
       });
     }
     layer.append(el);
