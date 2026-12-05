@@ -19,8 +19,18 @@
     }
   ],
   "cables": [],
+  "notes": [
+    {
+      "id": "s10",
+      "x": 592,
+      "y": 255,
+      "w": 300,
+      "h": 180,
+      "text": "Try adding plugins to the DAW by pressing Add Plugin. You would need a midi instrument and audio instrument"
+    }
+  ],
   "view": {
-    "x": 0,
+    "x": 111,
     "y": 0,
     "z": 1
   }

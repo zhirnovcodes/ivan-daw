@@ -73,5 +73,15 @@
     "name": "ChakaponiTechno135",
     "mobile": false,
     "file": "chakaponitechno135.json"
+  },
+  {
+    "name": "DNB",
+    "mobile": false,
+    "file": "dnb.json"
+  },
+  {
+    "name": "ChakaponiTechno150",
+    "mobile": true,
+    "file": "chakaponitechno150.mobile.json"
   }
 ]

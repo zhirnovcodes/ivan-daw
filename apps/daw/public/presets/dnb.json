@@ -1,0 +1,684 @@
+{
+  "format": "ivandaw.project",
+  "version": 1,
+  "transport": {
+    "bpm": 180,
+    "numerator": 4,
+    "denominator": 4
+  },
+  "nodes": [
+    {
+      "id": "master",
+      "plugin": "builtin.master",
+      "x": 1473,
+      "y": 304,
+      "gain": 1,
+      "pan": 0,
+      "bypass": false,
+      "params": {}
+    },
+    {
+      "id": "n16",
+      "plugin": "com.beatality.beatality",
+      "x": 489,
+      "y": 321,
+      "gain": 1,
+      "pan": 0,
+      "bypass": false,
+      "params": {},
+      "state": {
+        "pluginId": "com.beatality.beatality",
+        "pluginVersion": "0.0.6",
+        "data": {
+          "format": "beatality.pack",
+          "version": 1,
+          "name": "Beatality",
+          "bpm": 120,
+          "loop": 16,
+          "slices": 1,
+          "attack": 8,
+          "volume": 1,
+          "panMin": -0.6,
+          "panMax": 0.55,
+          "bpmSync": true,
+          "retrig": true,
+          "effects": {
+            "enabled": true,
+            "globalPower": 1,
+            "globalChance": 0.61,
+            "beatMin": -2,
+            "beatMax": 1,
+            "delayPower": 0.3404100673317909,
+            "delayChance": 0.3478797456026077,
+            "reverbPower": 0.5384027320623398,
+            "reverbChance": 0.5660870274305343,
+            "reversePower": 0.22586025775671006,
+            "reverseChance": 0.0804392342567444,
+            "filterPower": 0.3910970940589905,
+            "filterChance": 0.24739514791965483,
+            "flangerPower": 0.6234965483427047,
+            "flangerChance": 0.40595414775609967,
+            "trancePower": 0.8617970107316971,
+            "tranceChance": 0.35128425991535184,
+            "shiftPower": 0.24009746901988985,
+            "shiftChance": 0.5009257563352585
+          },
+          "repeat": {
+            "enabled": true,
+            "sizeMin": -2,
+            "sizeMax": -2,
+            "length": 0,
+            "chance": 0.46268957912921915,
+            "mix": 0.17985506594181058,
+            "positions": [true, false, true, false, true, false, true, false]
+          },
+          "chaos": {
+            "trigger": "beats",
+            "value": 0.38,
+            "beatSize": 1,
+            "loopSize": 1,
+            "sliceSize": 0,
+            "groups": [false, true, true, false, false, true, false, false, true, false, false]
+          },
+          "sequence": {
+            "savedCount": 0,
+            "slots": []
+          },
+          "tracks": [
+            {
+              "source": {
+                "type": "internal",
+                "id": "j2 perc dnb 180 BPM 4.wav"
+              },
+              "start": 0,
+              "length": 1,
+              "loop": false,
+              "volume": 1,
+              "pan": 0,
+              "warp": "pitch",
+              "bpm": 180,
+              "warpParam": 0
+            },
+            {
+              "source": {
+                "type": "internal",
+                "id": "j2 perc dnb 180 BPM 3.wav"
+              },
+              "start": 0,
+              "length": 1,
+              "loop": false,
+              "volume": 1,
+              "pan": 0,
+              "warp": "pitch",
+              "bpm": 180,
+              "warpParam": 0
+            },
+            {
+              "source": {
+                "type": "internal",
+                "id": "j2 perc dnb 180 BPM 2.wav"
+              },
+              "start": 0,
+              "length": 1,
+              "loop": false,
+              "volume": 1,
+              "pan": 0,
+              "warp": "pitch",
+              "bpm": 180,
+              "warpParam": 0
+            },
+            {
+              "source": {
+                "type": "internal",
+                "id": "j2 perc dnb 180 BPM 1.wav"
+              },
+              "start": 0,
+              "length": 1,
+              "loop": false,
+              "volume": 1,
+              "pan": 0,
+              "warp": "pitch",
+              "bpm": 180,
+              "warpParam": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "n17",
+      "plugin": "com.ivandaw.note-hold",
+      "x": -68,
+      "y": 392,
+      "gain": 1,
+      "pan": 0,
+      "bypass": false,
+      "params": {
+        "run": 0
+      },
+      "state": {
+        "pluginId": "com.ivandaw.note-hold",
+        "pluginVersion": "0.0.1",
+        "data": {
+          "note": 36
+        }
+      }
+    },
+    {
+      "id": "n18",
+      "plugin": "com.beatality.beatality",
+      "x": 478,
+      "y": 1168,
+      "gain": 1,
+      "pan": 0,
+      "bypass": true,
+      "params": {},
+      "state": {
+        "pluginId": "com.beatality.beatality",
+        "pluginVersion": "0.0.6",
+        "data": {
+          "format": "beatality.pack",
+          "version": 1,
+          "name": "Beatality",
+          "bpm": 120,
+          "loop": 16,
+          "slices": 3,
+          "attack": 2,
+          "volume": 1,
+          "panMin": -0.55,
+          "panMax": 0.55,
+          "bpmSync": true,
+          "retrig": true,
+          "effects": {
+            "enabled": true,
+            "globalPower": 0.69,
+            "globalChance": 0.36,
+            "beatMin": -2,
+            "beatMax": 0,
+            "delayPower": 0.5234952342391015,
+            "delayChance": 0.09230879527330399,
+            "reverbPower": 0.25431638576984406,
+            "reverbChance": 0.4053466665744781,
+            "reversePower": 0.7824733041882516,
+            "reverseChance": 0.21349563634395596,
+            "filterPower": 0.7838792625784874,
+            "filterChance": 0.3439698239564895,
+            "flangerPower": 0.5742471047639847,
+            "flangerChance": 0.21148402202129363,
+            "trancePower": 0.5042576861739159,
+            "tranceChance": 0.30670441079139704,
+            "shiftPower": 0.1048869777083397,
+            "shiftChance": 0.4860709960460662
+          },
+          "repeat": {
+            "enabled": true,
+            "sizeMin": 0,
+            "sizeMax": 0,
+            "length": 0,
+            "chance": 0.36007302081584935,
+            "mix": 0.4868417620658875,
+            "positions": [false, false, true, true, false, false, true, true]
+          },
+          "chaos": {
+            "trigger": "loop",
+            "value": 0.34,
+            "beatSize": -1,
+            "loopSize": 1,
+            "sliceSize": 0,
+            "groups": [false, true, true, false, false, true, false, true, true, false, false]
+          },
+          "sequence": {
+            "savedCount": 0,
+            "slots": []
+          },
+          "tracks": [
+            {
+              "source": {
+                "type": "internal",
+                "id": "svarog dnb drums 180 BPM 4.wav"
+              },
+              "start": 0,
+              "length": 1,
+              "loop": false,
+              "volume": 1,
+              "pan": 0,
+              "warp": "pitch",
+              "bpm": 180,
+              "warpParam": 0
+            },
+            {
+              "source": {
+                "type": "internal",
+                "id": "svarog dnb drums 180 BPM 3.wav"
+              },
+              "start": 0,
+              "length": 1,
+              "loop": false,
+              "volume": 1,
+              "pan": 0,
+              "warp": "pitch",
+              "bpm": 180,
+              "warpParam": 0
+            },
+            {
+              "source": {
+                "type": "internal",
+                "id": "svarog dnb drums 180 BPM 2.wav"
+              },
+              "start": 0,
+              "length": 1,
+              "loop": false,
+              "volume": 1,
+              "pan": 0,
+              "warp": "pitch",
+              "bpm": 180,
+              "warpParam": 0
+            },
+            {
+              "source": {
+                "type": "internal",
+                "id": "svarog dnb drums 180 BPM 1.wav"
+              },
+              "start": 0,
+              "length": 1,
+              "loop": false,
+              "volume": 1,
+              "pan": 0,
+              "warp": "pitch",
+              "bpm": 180,
+              "warpParam": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "n19",
+      "plugin": "com.ivandaw.banana-chords",
+      "x": 36,
+      "y": -105,
+      "gain": 1,
+      "pan": 0,
+      "bypass": false,
+      "params": {},
+      "state": {
+        "pluginId": "com.ivandaw.banana-chords",
+        "pluginVersion": "0.0.1",
+        "data": {
+          "v": 1,
+          "params": {
+            "root": 0,
+            "scale": 0,
+            "loop": 16,
+            "chordMin": 2,
+            "chordMax": 3,
+            "octaveMin": 2,
+            "octaveMax": 3,
+            "drift": 0,
+            "density": 0.8,
+            "notesCount": 3
+          }
+        }
+      }
+    },
+    {
+      "id": "n20",
+      "plugin": "com.ivandaw.axolotl-pad",
+      "x": 660,
+      "y": -275,
+      "gain": 1,
+      "pan": 0,
+      "bypass": false,
+      "params": {},
+      "state": {
+        "pluginId": "com.ivandaw.axolotl-pad",
+        "pluginVersion": "0.0.1",
+        "data": {
+          "v": 1,
+          "params": {
+            "filterDw1": 0.43447275161743165,
+            "filterPos1": 0.5,
+            "reverbDw1": 0.3,
+            "reverbFeedback1": 0.2,
+            "delayDw1": 0.2,
+            "delayTime1": 0.6923077,
+            "filterDw2": 0.5403058052062988,
+            "filterPos2": 0.5,
+            "reverbDw2": 0.3,
+            "reverbFeedback2": 0.2,
+            "delayDw2": 0.2,
+            "delayTime2": 0.6923077,
+            "oscMix": 0.5,
+            "lfo1Amp": 0.4818191528320313,
+            "lfo1Time": 0.8914463841430664,
+            "lfo2Amp": 0.4261173248291016,
+            "lfo2Time": 0.4736842,
+            "lfo1Type": 2,
+            "lfo1Map": 1,
+            "lfo1Sync": 1,
+            "lfo1Retrig": 1,
+            "lfo1Offset": 0,
+            "lfo2Type": 2,
+            "lfo2Map": 7,
+            "lfo2Sync": 1,
+            "lfo2Retrig": 1,
+            "lfo2Offset": 0,
+            "osc1On": 1,
+            "osc1Sample": 11,
+            "osc1Vol": 1,
+            "osc1Pan": 0,
+            "osc2On": 1,
+            "osc2Sample": 7,
+            "osc2Vol": 1,
+            "osc2Pan": 0,
+            "osc1Attack": 0.3,
+            "osc1Release": 0.5959632179953835,
+            "osc2Attack": 0.3,
+            "osc2Release": 0.46430483731356537,
+            "unisonValue": 0.5693429129464286,
+            "unisonVoices": 4,
+            "mixType": 1,
+            "lfo3Amp": 0.25901260375976565,
+            "lfo3Time": 0.6101532780639649,
+            "lfo3Type": 2,
+            "lfo3Map": 12,
+            "lfo3Sync": 1,
+            "lfo3Retrig": 0,
+            "lfo3Offset": 0,
+            "osc1Oct": -1,
+            "osc2Oct": 0,
+            "osc1Detune": 0,
+            "osc2Detune": 0
+          },
+          "fxOrder": [[2, 0, 1], [2, 0, 1]]
+        }
+      }
+    },
+    {
+      "id": "n21",
+      "plugin": "com.ivandaw.brimstone-bass",
+      "x": 993,
+      "y": -673,
+      "gain": 1,
+      "pan": 0,
+      "bypass": false,
+      "params": {},
+      "state": {
+        "pluginId": "com.ivandaw.brimstone-bass",
+        "pluginVersion": "0.0.1",
+        "data": {
+          "v": 1,
+          "name": "BELLS",
+          "params": {
+            "filterDw1": 0.93125,
+            "filterPos1": 0.09375,
+            "reverbDw1": 0.578125,
+            "reverbFeedback1": 0.84375,
+            "delayDw1": 0.60625,
+            "delayTime1": 0.7735577,
+            "filterDw2": 1,
+            "filterPos2": 0,
+            "reverbDw2": 0.3,
+            "reverbFeedback2": 0.2,
+            "delayDw2": 0.2,
+            "delayTime2": 0.6923077,
+            "oscMix": 0.5,
+            "lfo1Amp": 0,
+            "lfo1Time": 0.4736842,
+            "lfo2Amp": 0,
+            "lfo2Time": 0.4736842,
+            "lfo1Type": 2,
+            "lfo1Map": 1,
+            "lfo1Sync": 1,
+            "lfo1Retrig": 0,
+            "lfo1Offset": 0,
+            "lfo2Type": 2,
+            "lfo2Map": 7,
+            "lfo2Sync": 1,
+            "lfo2Retrig": 0,
+            "lfo2Offset": 0,
+            "osc1On": 1,
+            "osc1Sample": 5,
+            "osc1Vol": 1,
+            "osc1Pan": 0.48750000000000004,
+            "osc2On": 1,
+            "osc2Sample": 4,
+            "osc2Vol": 1.2,
+            "osc2Pan": 0,
+            "osc1Attack": 0,
+            "osc1Release": 0.36046511627906974,
+            "osc2Attack": 0,
+            "osc2Release": 0.0237797,
+            "unisonValue": 0.4714285714285714,
+            "unisonVoices": 2,
+            "mixType": 1,
+            "lfo3Amp": 0,
+            "lfo3Time": 0.4736842,
+            "lfo3Type": 2,
+            "lfo3Map": 12,
+            "lfo3Sync": 1,
+            "lfo3Retrig": 0,
+            "lfo3Offset": 0,
+            "osc1Oct": 2,
+            "osc2Oct": 0,
+            "osc1Detune": 0,
+            "osc2Detune": 0,
+            "osc1Sustain": 1,
+            "osc1Decay": 0.569767441860465,
+            "osc2Sustain": 0.5930232558139535,
+            "osc2Decay": 0.08139534883720931
+          },
+          "fxOrder": [[2, 0, 1], [2, 0, 1]]
+        }
+      }
+    },
+    {
+      "id": "n22",
+      "plugin": "com.ivandaw.choko-arpegio",
+      "x": 630,
+      "y": -611,
+      "gain": 1,
+      "pan": 0,
+      "bypass": false,
+      "params": {},
+      "state": {
+        "pluginId": "com.ivandaw.choko-arpegio",
+        "pluginVersion": "0.0.1",
+        "data": {
+          "v": 1,
+          "params": {
+            "loop": 2,
+            "noteLengthMin": -2,
+            "noteLengthMax": -1,
+            "legato": 0,
+            "sustainMin": -3,
+            "sustainMax": -2,
+            "swing": 0,
+            "retrig": 0,
+            "chaosValue": 0.5,
+            "chaosTrigger": 0,
+            "chaosLoop": 0,
+            "chaosBeat": 2,
+            "chaosShuffle": 1,
+            "chaosLength": 0,
+            "chaosSwing": 0,
+            "chaosSustain": 0,
+            "chaosChaos": 0,
+            "rng": 0,
+            "chaosRng": 0
+          },
+          "seeds": [3871648692, 4029651380, 1817424461, 1888691043]
+        }
+      }
+    },
+    {
+      "id": "n23",
+      "plugin": "com.ivandaw.banana-chords",
+      "x": -70,
+      "y": -625,
+      "gain": 1,
+      "pan": 0,
+      "bypass": false,
+      "params": {},
+      "state": {
+        "pluginId": "com.ivandaw.banana-chords",
+        "pluginVersion": "0.0.1",
+        "data": {
+          "v": 1,
+          "params": {
+            "root": 0,
+            "scale": 0,
+            "loop": 8,
+            "chordMin": 1,
+            "chordMax": 3,
+            "octaveMin": 0,
+            "octaveMax": 1,
+            "drift": 0,
+            "density": 0.8,
+            "notesCount": 1
+          }
+        }
+      }
+    }
+  ],
+  "cables": [
+    {
+      "id": "c15",
+      "from": {
+        "node": "n16",
+        "port": "out"
+      },
+      "to": {
+        "node": "master",
+        "port": "in"
+      }
+    },
+    {
+      "id": "c16",
+      "from": {
+        "node": "n17",
+        "port": "out"
+      },
+      "to": {
+        "node": "n16",
+        "port": "in"
+      }
+    },
+    {
+      "id": "c17",
+      "from": {
+        "node": "n18",
+        "port": "out"
+      },
+      "to": {
+        "node": "master",
+        "port": "in"
+      }
+    },
+    {
+      "id": "c18",
+      "from": {
+        "node": "n17",
+        "port": "out"
+      },
+      "to": {
+        "node": "n18",
+        "port": "in"
+      }
+    },
+    {
+      "id": "c19",
+      "from": {
+        "node": "n20",
+        "port": "out"
+      },
+      "to": {
+        "node": "master",
+        "port": "in"
+      }
+    },
+    {
+      "id": "c20",
+      "from": {
+        "node": "n19",
+        "port": "out"
+      },
+      "to": {
+        "node": "n20",
+        "port": "in"
+      }
+    },
+    {
+      "id": "c21",
+      "from": {
+        "node": "n21",
+        "port": "out"
+      },
+      "to": {
+        "node": "master",
+        "port": "in"
+      }
+    },
+    {
+      "id": "c22",
+      "from": {
+        "node": "n23",
+        "port": "out"
+      },
+      "to": {
+        "node": "n22",
+        "port": "in"
+      }
+    },
+    {
+      "id": "c23",
+      "from": {
+        "node": "n22",
+        "port": "out"
+      },
+      "to": {
+        "node": "n21",
+        "port": "in"
+      }
+    }
+  ],
+  "notes": [
+    {
+      "id": "s11",
+      "x": 633,
+      "y": -916,
+      "w": 300,
+      "h": 180,
+      "text": "Press play and enjoy the tunes!\n\nScroll lower to explore more instruments"
+    },
+    {
+      "id": "s12",
+      "x": 350,
+      "y": -399,
+      "w": 300,
+      "h": 180,
+      "text": "Pressing shufle on any of these instruments will change melody"
+    },
+    {
+      "id": "s13",
+      "x": 89,
+      "y": 1153,
+      "w": 300,
+      "h": 180,
+      "text": "Enable this beatality to get nasty beats.  "
+    },
+    {
+      "id": "s14",
+      "x": 1388,
+      "y": -691,
+      "w": 300,
+      "h": 180,
+      "text": "Find FIL1 FREQ knob on thi splugin to enable magic sound"
+    }
+  ],
+  "view": {
+    "x": -122,
+    "y": -1002.0368956743006,
+    "z": 1
+  }
+}
