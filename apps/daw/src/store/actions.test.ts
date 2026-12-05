@@ -49,6 +49,8 @@ import {
 
 const SINE = 'com.ivandaw.base-sine-synth';
 const GEN = 'com.ivandaw.note-gen';
+const BEAT = 'com.beatality.beatality';
+const HOLD = 'com.ivandaw.note-hold';
 const catalog: CatalogEntry[] = [
   {
     id: GEN,
@@ -65,6 +67,23 @@ const catalog: CatalogEntry[] = [
     ports: [
       { id: 'in', label: 'in', kind: 'events', direction: 'in', accepts: ['midi'] },
       { id: 'out', label: 'out', kind: 'audio', direction: 'out', channels: 2, main: true },
+    ],
+  },
+  {
+    id: HOLD,
+    name: 'Note hold',
+    kind: 'midi',
+    url: '/hold.js',
+    ports: [{ id: 'out', label: 'out', kind: 'events', direction: 'out', accepts: ['midi'] }],
+  },
+  {
+    id: BEAT,
+    name: 'Beatality',
+    kind: 'instrument',
+    url: '/beat.js',
+    ports: [
+      { id: 'in', label: 'Events', kind: 'events', direction: 'in', accepts: ['midi'] },
+      { id: 'out', label: 'Output', kind: 'audio', direction: 'out', channels: 2, main: true },
     ],
   },
 ];
@@ -176,6 +195,25 @@ describe('addNode', () => {
     addNode(GEN, 0, 0);
     addNode('com.example.unknown', 0, 0);
     expect(project.value.cables).toHaveLength(before);
+  });
+
+  it('adds a Note hold left of a new Beatality, cabled into its MIDI in', () => {
+    const id = addNode(BEAT, 600, 300);
+    const hold = project.value.nodes.find((n) => n.plugin === HOLD);
+    expect(hold).toMatchObject({ x: 384, y: 300 });
+    expect(project.value.cables).toContainEqual(
+      expect.objectContaining({
+        from: { node: hold?.id, port: 'out' },
+        to: { node: id, port: 'in' },
+      }),
+    );
+    expect(project.value.cables).toContainEqual(
+      expect.objectContaining({
+        from: { node: id, port: 'out' },
+        to: { node: MASTER_ID, port: 'in' },
+      }),
+    );
+    expect(selection.value).toEqual({ node: id });
   });
 
   it('refuses a second Master', () => {

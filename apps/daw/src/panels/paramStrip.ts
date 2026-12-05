@@ -1,5 +1,5 @@
 // v1.2: the generic parameter strip inside a plugin window, for plugins without their own UI
-// (LFO, Control sliders, Note hold…). It replaces the v1.1 right-hand node panel.
+// (LFO, Control sliders…). It replaces the v1.1 right-hand node panel.
 // Design: docs/v1.2-redesign.md, "4. Plugin windows". One row per automatable parameter, PARAM_ROW high.
 
 import { effect } from '@preact/signals-core';
@@ -47,7 +47,7 @@ export function mountParamStrip(
     disposers.push(d);
   };
   for (const p of params) root.append(paramRow(nodeId, p, inst, own));
-  // A plugin that moves its own parameter (Note hold's "Run next bar" switching itself off) updates its row.
+  // A plugin that moves its own parameter (source 'internal') updates its row.
   const shown = new Set(params.map((p) => p.id));
   own(
     inst.subscribe((c) => {

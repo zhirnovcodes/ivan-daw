@@ -98,8 +98,14 @@ export function loadProject(p: Project): void {
   nodeErrors.value = {};
 }
 
+const BEATALITY = 'com.beatality.beatality';
+const NOTE_HOLD = 'com.ivandaw.note-hold';
+/** Note hold's window is 176 px wide; this leaves a 40 px gap before Beatality. */
+const HOLD_OFFSET_X = 216;
+
 /**
- * Adds a node at (x, y) and selects it. For an instrument whose ports are known
+ * Adds a node at (x, y) and selects it. Adding Beatality also adds a Note hold on its left, cabled
+ * into Beatality's MIDI in. For an instrument whose ports are known
  * (deps.manifests), it also cables the main audio out to Master, so it is heard at once.
  */
 export function addNode(plugin: string, x: number, y: number): string {
@@ -115,9 +121,20 @@ export function addNode(plugin: string, x: number, y: number): string {
       to: { node: MASTER_ID, port: MASTER_IN },
     });
   }
+  const nodes = [newNode(id, plugin, x, y)];
+  // Beatality plays from a held note: a Note hold comes with it, on its left, cabled in.
+  if (plugin === BEATALITY && deps.value.manifests.has(NOTE_HOLD)) {
+    const hold = `n${nextNode++}`;
+    nodes.push(newNode(hold, NOTE_HOLD, x - HOLD_OFFSET_X, y));
+    cables.push({
+      id: `c${nextCable++}`,
+      from: { node: hold, port: 'out' },
+      to: { node: id, port: 'in' },
+    });
+  }
   update((p) => ({
     ...p,
-    nodes: [...p.nodes, newNode(id, plugin, x, y)],
+    nodes: [...p.nodes, ...nodes],
     cables: [...p.cables, ...cables],
   }));
   selection.value = { node: id };

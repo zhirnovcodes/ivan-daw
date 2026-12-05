@@ -56,10 +56,12 @@ Draw a cable from **ARM OUT** to a plugin's **ARM IN**, pick what it moves (In),
 
 **MIDI OUT**: the notes; plug them into an instrument.`,
 
-  'com.ivandaw.note-hold': `**Note hold** plays one long held note while the song plays.
+  'com.ivandaw.note-hold': `**Note hold** plays one long held C1 while the song plays and **Play** is on.
 
-**Stop** releases the note; the song plays on.
-**Run next bar** waits for the next bar line, starts the note there and unticks itself.
+**Play**, while the song is stopped: on or off.
+**Play**, while the song plays: off → **Waiting** until the next bar, then on. Pressing it while waiting or on turns it off.
+
+Adding **Beatality** adds a Note hold on its left, already cabled in.
 
 **MIDI OUT**: the note; plug it into an instrument such as Beatality.`,
 };

@@ -1,6 +1,6 @@
 import { NOTE, noteOff, noteOn, type PluginEvent, type TransportState } from 'ivandaw-core';
 import { describe, expect, it } from 'vitest';
-import { createHold, noteName, toNote, VELOCITY } from './hold';
+import { createHold, type PlayState, VELOCITY } from './hold';
 
 const state = (playing: boolean, beat = 0): TransportState => ({
   playing,
@@ -16,10 +16,12 @@ const transport = (time: number, playing: boolean, beat = 0): PluginEvent => ({
   state: state(playing, beat),
 });
 const midi = (e: PluginEvent) => (e.type === 'midi' ? [e.time, ...e.bytes] : e.type);
+const ON = (t: number) => [t, ...noteOn(NOTE.C1, VELOCITY)];
+const OFF = (t: number) => [t, ...noteOff(NOTE.C1)];
 
 function setup() {
   const out: PluginEvent[] = [];
-  const runs: boolean[] = [];
+  const states: PlayState[] = [];
   let now = 0;
   let tick: (() => void) | null = null;
   const hold = createHold({
@@ -33,44 +35,52 @@ function setup() {
         },
       };
     },
-    onRun: (on) => runs.push(on),
+    onState: (s) => states.push(s),
   });
   /** Moves the clock to `t` and fires the ticker, if it runs. */
   const at = (t: number) => {
     now = t;
     tick?.();
   };
-  return { out, hold, runs, at, ticking: () => tick !== null, log: () => out.map(midi) };
+  return { hold, states, at, ticking: () => tick !== null, log: () => out.map(midi) };
 }
 
-const auto = (time: number, id: string, value: number): PluginEvent => ({
-  type: 'automation',
-  time,
-  id,
-  value,
-});
-
+// 120 BPM, 4/4: a beat is 0.5 s, a bar 2 s. Play at t = 1 → bar lines at 1, 3, 5…
 describe('note hold', () => {
-  it('holds C1 from Play to Stop, one note on and one note off', () => {
+  it('starts On: holds C1 from Play to Stop', () => {
     const { hold, log } = setup();
+    expect(hold.state()).toBe('on');
     hold.schedule([transport(1, true)]);
     hold.schedule([transport(5, false)]);
-    expect(log()).toEqual([
-      [1, ...noteOn(NOTE.C1, VELOCITY)],
-      [5, ...noteOff(NOTE.C1)],
-    ]);
+    expect(log()).toEqual([ON(1), OFF(5)]);
+  });
+
+  it('stopped: a press flips Off and On, with no sound', () => {
+    const { hold, log, ticking } = setup();
+    hold.press(0);
+    expect(hold.state()).toBe('off');
+    hold.press(0);
+    expect(hold.state()).toBe('on');
+    expect(log()).toEqual([]);
+    expect(ticking()).toBe(false);
+  });
+
+  it('Off before Play stays silent while the song plays', () => {
+    const { hold, log } = setup();
+    hold.press(0);
+    hold.schedule([transport(1, true), transport(5, false)]);
+    expect(log()).toEqual([]);
   });
 
   it('ignores a BPM change while playing, and a stop while stopped', () => {
     const { hold, log } = setup();
     hold.schedule([transport(1, true), transport(2, true, 2), transport(3, false)]);
     hold.schedule([transport(4, false)]);
-    expect(log()).toHaveLength(2);
+    expect(log()).toEqual([ON(1), OFF(3)]);
   });
 
-  it('closes the note on pause, CC 123 and dispose', () => {
+  it('closes the note on CC 123 and dispose', () => {
     for (const end of [
-      (h: ReturnType<typeof setup>['hold']) => h.schedule([transport(2, false, 3)]),
       (h: ReturnType<typeof setup>['hold']) =>
         h.schedule([{ type: 'midi', time: 2, bytes: [0xb0, 123, 0] }]),
       (h: ReturnType<typeof setup>['hold']) => h.dispose(2),
@@ -78,119 +88,66 @@ describe('note hold', () => {
       const { hold, log } = setup();
       hold.schedule([transport(1, true)]);
       end(hold);
-      expect(log()).toEqual([
-        [1, ...noteOn(NOTE.C1, VELOCITY)],
-        [2, ...noteOff(NOTE.C1)],
-      ]);
+      expect(log()).toEqual([ON(1), OFF(2)]);
     }
   });
 
-  it('a note change while held swaps the pitch at the event time', () => {
-    const { hold, log } = setup();
+  it('playing: a press on On turns it Off and releases the note', () => {
+    const { hold, log, states } = setup();
     hold.schedule([transport(1, true)]);
-    hold.schedule([{ type: 'automation', time: 3, id: 'note', value: 60 / 127 }]);
-    hold.schedule([transport(4, false)]);
-    expect(log()).toEqual([
-      [1, ...noteOn(36, VELOCITY)],
-      [3, ...noteOff(36)],
-      [3, ...noteOn(60, VELOCITY)],
-      [4, ...noteOff(60)],
-    ]);
-  });
-
-  it('a note change while stopped only sets the next pitch', () => {
-    const { hold, log } = setup();
-    hold.schedule([{ type: 'automation', time: 0, id: 'note', value: 48 / 127 }]);
-    expect(log()).toEqual([]);
-    expect(hold.note()).toBe(48);
-    hold.schedule([transport(1, true)]);
-    expect(log()).toEqual([[1, ...noteOn(48, VELOCITY)]]);
-  });
-
-  // 120 BPM, 4/4: a beat is 0.5 s, a bar 2 s. Play at t = 1 → bar lines at 1, 3, 5…
-  it('Stop releases the note while the transport plays on', () => {
-    const { hold, log } = setup();
-    hold.schedule([transport(1, true)]);
-    hold.schedule([auto(1.7, 'stop', 1), auto(1.75, 'stop', 0)]);
+    hold.press(1.7);
+    expect(hold.state()).toBe('off');
+    expect(states).toEqual(['off']);
     hold.schedule([transport(4, false, 6)]);
-    expect(log()).toEqual([
-      [1, ...noteOn(NOTE.C1, VELOCITY)],
-      [1.7, ...noteOff(NOTE.C1)],
-    ]);
+    expect(log()).toEqual([ON(1), OFF(1.7)]);
   });
 
-  it('Run next bar starts the note on the next bar line, then switches itself off', () => {
-    const { hold, log, runs, at, ticking } = setup();
+  it('playing: a press on Off waits for the next bar line, then is On', () => {
+    const { hold, log, states, at, ticking } = setup();
+    hold.press(0);
     hold.schedule([transport(1, true)]);
-    hold.schedule([auto(1.2, 'stop', 1)]);
-    hold.schedule([auto(1.4, 'run', 1)]);
-    expect(hold.armed()).toBe(true);
+    hold.press(1.4);
+    expect(hold.state()).toBe('waiting');
     at(1.5);
     at(2.85); // beat 3.7: bar line (beat 4, t = 3) not yet in the 0.1 s window
-    expect(log()).toHaveLength(2);
+    expect(log()).toEqual([]);
     at(2.95);
-    expect(log()).toEqual([
-      [1, ...noteOn(NOTE.C1, VELOCITY)],
-      [1.2, ...noteOff(NOTE.C1)],
-      [3, ...noteOn(NOTE.C1, VELOCITY)],
-    ]);
-    expect(hold.armed()).toBe(false);
-    expect(runs).toEqual([true, false]);
+    expect(log()).toEqual([ON(3)]);
+    expect(hold.state()).toBe('on');
+    expect(states).toEqual(['off', 'waiting', 'on']);
     expect(ticking()).toBe(false);
   });
 
-  it('Run next bar on a held note restarts it on the bar line', () => {
-    const { hold, log, at } = setup();
+  it('a press while Waiting turns it Off and cancels the wait', () => {
+    const { hold, log, at, ticking } = setup();
+    hold.press(0);
     hold.schedule([transport(1, true)]);
-    hold.schedule([auto(1.4, 'run', 1)]);
+    hold.press(1.4);
+    hold.press(1.6);
+    expect(hold.state()).toBe('off');
+    expect(ticking()).toBe(false);
     at(2.95);
-    expect(log()).toEqual([
-      [1, ...noteOn(NOTE.C1, VELOCITY)],
-      [3, ...noteOff(NOTE.C1)],
-      [3, ...noteOn(NOTE.C1, VELOCITY)],
-    ]);
+    expect(log()).toEqual([]);
   });
 
-  it('switching Run next bar off, or Stop, cancels the wait', () => {
-    for (const cancel of [auto(1.6, 'run', 0), auto(1.6, 'stop', 1)]) {
-      const { hold, log, runs, at, ticking } = setup();
-      hold.schedule([transport(1, true), auto(1.2, 'stop', 1), auto(1.4, 'run', 1)]);
-      hold.schedule([cancel]);
-      at(2.95);
-      expect(log()).toHaveLength(2);
-      expect(runs).toEqual([true, false]);
-      expect(ticking()).toBe(false);
-    }
-  });
-
-  it('armed while stopped: Play from bar 1 starts the note and switches it off', () => {
-    const { hold, log, runs, ticking } = setup();
-    hold.schedule([auto(0, 'run', 1)]);
-    expect(ticking()).toBe(false);
+  it('a transport stop while Waiting leaves it On for the next Play', () => {
+    const { hold, log, ticking } = setup();
+    hold.press(0);
     hold.schedule([transport(1, true)]);
-    expect(log()).toEqual([[1, ...noteOn(NOTE.C1, VELOCITY)]]);
-    expect(runs).toEqual([true, false]);
-    expect(ticking()).toBe(false);
-  });
-
-  it('a transport stop keeps the wait for the next Play', () => {
-    const { hold, at, ticking } = setup();
-    hold.schedule([transport(1, true), auto(1.2, 'stop', 1), auto(1.4, 'run', 1)]);
+    hold.press(1.4);
     hold.schedule([transport(2, false, 2)]);
+    expect(hold.state()).toBe('on');
     expect(ticking()).toBe(false);
-    expect(hold.armed()).toBe(true);
-    hold.schedule([transport(5, true, 2)]); // resumes mid-bar: waits for beat 4 at t = 6
-    at(5.95);
-    expect(hold.armed()).toBe(false);
+    hold.schedule([transport(5, true)]);
+    expect(log()).toEqual([ON(5)]);
   });
 
-  it('names notes the Ableton way and maps 0..1 to 0..127', () => {
-    expect(noteName(36)).toBe('C1');
-    expect(noteName(60)).toBe('C3');
-    expect(noteName(61)).toBe('C#3');
-    expect(noteName(0)).toBe('C-2');
-    expect(toNote(0)).toBe(0);
-    expect(toNote(1)).toBe(127);
-    expect(toNote(36 / 127)).toBe(36);
+  it('setOn restores Off / On only while stopped', () => {
+    const { hold } = setup();
+    hold.setOn(false);
+    expect(hold.state()).toBe('off');
+    hold.schedule([transport(1, true)]);
+    hold.setOn(true);
+    expect(hold.state()).toBe('off');
   });
 });
