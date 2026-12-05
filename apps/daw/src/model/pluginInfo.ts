@@ -45,6 +45,11 @@ Draw a cable from **ARM OUT** to a plugin's **ARM IN**, then pick which slider (
 
   'com.ivandaw.lfo': `**LFO** is a slow wave that moves things up and down by itself.
 
+- **Type**: the wave's shape: Sine, Triangle, Saw, Rev saw, or Random (a smooth wandering line).
+- **Amp**: how far it swings, -1 to 1. 0 stands still in the middle; below 0 the wave turns upside down.
+- **Sync** on: **Freq** is one cycle in beats, 1/16 to 16 (t = triplet), locked to the song.
+- **Sync** off: **Freq** is one cycle in seconds, 0.1 to 10.
+
 Draw a cable from **ARM OUT** to a plugin's **ARM IN**, pick what it moves (In), and set **Min** / **Max** for how far.`,
 
   'com.ivandaw.musichands': `**Music Hands** plays with your hands in front of the camera.
