@@ -20,7 +20,9 @@ import { panelServices } from './services';
 import { titleBar } from './w95';
 
 const CSS = `
-.ivp-presets { position: absolute; right: 53px; bottom: 53px; z-index: 60; width: 240px; display: flex; flex-direction: column; }
+/* Clear of the page scrollbars (29 px, canvas/scrollbars.ts BAR) plus 8 px, from the shell's margins,
+   so on mobile it sits above the lower scrollbar too (2026-12-05). Desktop: 53 px. */
+.ivp-presets { position: absolute; right: calc(var(--ivd-right, 16px) + 37px); bottom: calc(var(--ivd-bottom, 16px) + 37px); z-index: 60; width: 240px; display: flex; flex-direction: column; }
 .ivp-presets-body { display: flex; flex-direction: column; gap: 6px; padding: 6px 4px 4px; }
 .ivp-presets-top { display: flex; gap: 6px; align-items: center; }
 .ivp-presets-name { flex: 1; min-width: 0; }

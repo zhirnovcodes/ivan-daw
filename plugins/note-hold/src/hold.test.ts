@@ -19,7 +19,7 @@ const midi = (e: PluginEvent) => (e.type === 'midi' ? [e.time, ...e.bytes] : e.t
 const ON = (t: number) => [t, ...noteOn(NOTE.C1, VELOCITY)];
 const OFF = (t: number) => [t, ...noteOff(NOTE.C1)];
 
-function setup() {
+function setup(addedWhilePlaying = false) {
   const out: PluginEvent[] = [];
   const states: PlayState[] = [];
   let now = 0;
@@ -36,6 +36,7 @@ function setup() {
       };
     },
     onState: (s) => states.push(s),
+    addedWhilePlaying,
   });
   /** Moves the clock to `t` and fires the ticker, if it runs. */
   const at = (t: number) => {
@@ -140,6 +141,18 @@ describe('note hold', () => {
     expect(ticking()).toBe(false);
     hold.schedule([transport(5, true)]);
     expect(log()).toEqual([ON(5)]);
+  });
+
+  it('added while the song plays: Waiting, then On at the next bar line', () => {
+    const { hold, log, at, ticking } = setup(true);
+    expect(hold.state()).toBe('waiting');
+    expect(ticking()).toBe(false);
+    // The host hands a late node the anchor at now: 1 s in, beat 2 of the bar that started at t = 0.
+    hold.schedule([{ type: 'transport', time: 1, state: state(true, 2) }]);
+    expect(log()).toEqual([]);
+    at(1.95);
+    expect(log()).toEqual([ON(2)]);
+    expect(hold.state()).toBe('on');
   });
 
   it('setOn restores Off / On only while stopped', () => {

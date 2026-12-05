@@ -2,6 +2,7 @@
 // Design: docs/v1.1-tech-design.md, "3. Note hold".
 // 2026-12-05: one Play toggle replaces Note / Stop / Run next bar.
 //   Transport stopped: a press flips Off <-> On; On starts the note on the next Play.
+//   Added while the song plays: Waiting.
 //   Transport playing: Off -> Waiting (until the next bar line, then On); Waiting or On -> Off.
 
 import {
@@ -33,6 +34,8 @@ export interface HoldDeps {
   createTicker(ms: number, tick: () => void): Ticker;
   /** The toggle changed, by a press or by itself on the bar line or a transport stop. */
   onState?(s: PlayState): void;
+  /** True when the plugin is added while the song plays: it starts Waiting for the next bar. */
+  addedWhilePlaying?: boolean;
 }
 
 export interface Hold {
@@ -52,7 +55,7 @@ const isBarLine = (beat: number, numerator: number): boolean =>
   Math.abs(beat / numerator - Math.round(beat / numerator)) < 1e-9;
 
 export function createHold(deps: HoldDeps): Hold {
-  let state: PlayState = 'on';
+  let state: PlayState = deps.addedWhilePlaying ? 'waiting' : 'on';
   let held = false;
   let anchor: Anchor | null = null;
   let ticker: Ticker | null = null;
@@ -101,6 +104,7 @@ export function createHold(deps: HoldDeps): Hold {
     anchor = { state: e.state, time: e.time };
     if (e.state.playing) {
       if (state === 'on') on(e.time);
+      else if (state === 'waiting' && ticker === null) ticker = deps.createTicker(TICK_MS, tick);
     } else {
       off(e.time);
       // Waiting has no next bar line while stopped: it becomes On, for the next Play.

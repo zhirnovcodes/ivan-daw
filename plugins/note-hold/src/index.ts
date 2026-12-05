@@ -26,6 +26,7 @@ const factory: PluginFactory = {
       now: () => ctx.currentTime,
       createTicker,
       onState: (s) => ui?.update(s),
+      addedWhilePlaying: host.transport().playing,
     });
 
     const ports = new Map<string, PortHandle>(

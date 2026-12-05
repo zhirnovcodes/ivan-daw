@@ -48,3 +48,24 @@ test('Note hold Play toggle', async ({ page }) => {
   await expect(btn).toHaveAttribute('data-state', 'on');
   await page.evaluate(() => window.__ivandaw?.stop());
 });
+
+// 2026-12-05: Beatality added mid-song. Its Note hold joins Waiting and starts on the next bar; the
+// router hands the held note to Beatality whenever Beatality finishes loading.
+test('Beatality added while playing starts playing', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await openDemo(page, '/?project=sine');
+  await page.locator('.ivd-node[data-node="n1"] .ivd-header').click();
+  await page.keyboard.press('Delete');
+  await page.evaluate(() => window.__ivandaw?.play());
+
+  const beat = await addNode(page, /Beatality/);
+  const holdId = await page.evaluate(
+    (b) => window.__ivandaw?.project().cables.find((c) => c.to.node === b)?.from.node,
+    beat,
+  );
+  const btn = page.locator(`.ivd-node[data-node="${holdId}"] button[data-role="play"]`);
+  await expect(btn).toHaveAttribute('data-state', /waiting|on/);
+  await expect.poll(() => rms(page), { timeout: 10_000 }).toBeGreaterThan(0.01);
+  await expect(btn).toHaveAttribute('data-state', 'on');
+  await page.evaluate(() => window.__ivandaw?.stop());
+});

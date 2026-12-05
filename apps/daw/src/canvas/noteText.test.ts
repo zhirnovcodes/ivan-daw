@@ -46,6 +46,20 @@ describe('parseNoteLine', () => {
     ]);
   });
 
+  it('reads <https://…>text</> as a link showing the text', () => {
+    expect(parseNoteLine('Open <https://localhost:5173/daw/>empty project</> now')).toEqual([
+      { kind: 'text', text: 'Open ' },
+      { kind: 'link', href: 'https://localhost:5173/daw/', text: 'empty project' },
+      { kind: 'text', text: ' now' },
+    ]);
+    // Blank text shows the address; an unclosed text stays plain after the link.
+    expect(parseNoteLine('<https://a.io> </>')).toEqual([{ kind: 'link', href: 'https://a.io' }]);
+    expect(parseNoteLine('<https://a.io>rest')).toEqual([
+      { kind: 'link', href: 'https://a.io' },
+      { kind: 'text', text: 'rest' },
+    ]);
+  });
+
   it('bold and links side by side', () => {
     expect(parseNoteLine('**Docs:** <https://d.io>')).toEqual([
       { kind: 'bold', text: 'Docs:' },

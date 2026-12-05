@@ -14,7 +14,9 @@ import {
   allNotesOff,
   beatAt,
   createTicker,
+  isAllOff,
   LOOKAHEAD,
+  type MidiBytes,
   type PluginEvent,
   type PluginInstance,
   TICK_MS,
@@ -170,6 +172,14 @@ export function createRouter(opts: RouterOptions): LiveRouter {
   /** MIDI plugin → the CC 10 value last sent, and the channels it has sent notes on. */
   const panSent = new Map<string, number>();
   const channels = new Map<string, Set<number>>();
+  /**
+   * Notes each events out (`node:port`) holds now: channel and pitch → its note-on. A notes cable
+   * that goes live late (its target finished loading mid-song, or it was just drawn) gets them, so a
+   * note held since before it existed still reaches the target.
+   */
+  const held = new Map<string, Map<number, { time: number; bytes: MidiBytes }>>();
+  /** Notes cables that went live in the last `apply`, waiting for `sync` to hand them held notes. */
+  let fresh: WiringEdge[] = [];
   /** Ready nodes with `render()`, sources first; the render loop's ticker; the last `until` sent. */
   let renderers: string[] = [];
   let renderTicker: { stop(): void } | undefined;
@@ -358,6 +368,7 @@ export function createRouter(opts: RouterOptions): LiveRouter {
     }
     table = eventTable(next);
     controlTable = eventTable(next, 'control');
+    fresh.push(...d.events.connect);
     for (const e of d.control.disconnect) release(e.to);
     for (const e of d.control.connect) prime(e);
   }
@@ -383,11 +394,49 @@ export function createRouter(opts: RouterOptions): LiveRouter {
     }
     const port = e.port ?? defaultPort;
     const key = `${from}:${port}`;
+    if (e.type === 'midi') track(key, e.time, e.bytes);
     for (const t of table.get(key) ?? []) send(t.node, [{ ...e, port: t.port }]);
     if (e.type !== 'automation') return;
     for (const t of controlTable.get(key) ?? []) {
       const target = parseControlPort(t.port);
       if (target) drive(t.node, target, mapped(t, e.value), e.time, 'binding');
+    }
+  }
+
+  /** Keeps `held` up to date with one MIDI message an events out sent. */
+  function track(key: string, time: number, bytes: MidiBytes): void {
+    const [status, note, vel] = bytes;
+    const kind = status & 0xf0;
+    const id = ((status & 0x0f) << 8) | note;
+    if (kind === 0x90 && vel > 0) {
+      const m = held.get(key) ?? new Map();
+      held.set(key, m);
+      m.set(id, { time, bytes });
+    } else if (kind === 0x80 || kind === 0x90) {
+      held.get(key)?.delete(id);
+    } else if (isAllOff(bytes)) {
+      // CC 123 / 120 on one channel: that channel's notes are gone.
+      const m = held.get(key);
+      for (const k of m?.keys() ?? []) if (k >> 8 === (status & 0x0f)) m?.delete(k);
+    }
+  }
+
+  /** Sends the notes a source holds now along cables that just went live. */
+  function sendHeld(edges: readonly WiringEdge[]): void {
+    const now = engine.context.currentTime;
+    for (const e of edges) {
+      if (off.has(e.from.node)) continue;
+      const m = held.get(`${e.from.node}:${e.from.port}`);
+      if (!m || m.size === 0) continue;
+      send(
+        e.to.node,
+        [...m.values()].map((n) => ({
+          type: 'midi' as const,
+          time: Math.max(now, n.time),
+          bytes: n.bytes,
+          port: e.to.port,
+        })),
+      );
     }
   }
 
@@ -406,6 +455,10 @@ export function createRouter(opts: RouterOptions): LiveRouter {
       }
     }
     off = nowOff;
+    for (const key of held.keys()) {
+      const node = key.slice(0, key.indexOf(':'));
+      if (off.has(node) || !engine.get(node)) held.delete(key);
+    }
     for (const n of p.nodes) {
       if (midiPan.has(n.id) || !isMidiStrip(n.id)) continue;
       const sent = panSent.get(n.id);
@@ -487,8 +540,12 @@ export function createRouter(opts: RouterOptions): LiveRouter {
       for (const id of joined) {
         send(id, [{ type: 'transport', time: Math.max(t, a.time), state }]);
       }
-      renderPass();
     }
+    // After the transport, so a target that just joined knows the song plays when the note comes.
+    const live = fresh;
+    fresh = [];
+    sendHeld(live);
+    if (a.state.playing && joined.length > 0) renderPass();
   }
 
   return {
@@ -531,6 +588,8 @@ export function createRouter(opts: RouterOptions): LiveRouter {
         midiPan.clear();
         panSent.clear();
         channels.clear();
+        held.clear();
+        fresh = [];
       };
     },
   };

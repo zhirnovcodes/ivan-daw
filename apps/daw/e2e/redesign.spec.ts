@@ -42,7 +42,14 @@ test('a sticky note: create, format, move, delete', async ({ page }) => {
   expect(after?.x).toBe((before?.x ?? 0) + 100);
   expect(after?.y).toBe((before?.y ?? 0) + 50);
 
+  // X asks first: No keeps the note, Yes deletes it.
+  const ask = page.getByRole('alertdialog', { name: 'Delete note' });
   await note.getByRole('button', { name: 'Delete note' }).click();
+  await expect(ask).toContainText('Are you sure you want to delete this note?');
+  await ask.getByRole('button', { name: 'No' }).click();
+  await expect(note).toHaveCount(1);
+  await note.getByRole('button', { name: 'Delete note' }).click();
+  await ask.getByRole('button', { name: 'Yes' }).click();
   expect(await notes()).toBeUndefined();
 });
 
@@ -70,14 +77,23 @@ test('the on / off box silences a plugin; ? opens its info note', async ({ page 
   await page.evaluate(() => window.__ivandaw?.stop());
 });
 
-test('X removes a plugin at once; there is no right-hand panel', async ({ page }) => {
+test('X asks first, then removes the plugin; there is no right-hand panel', async ({ page }) => {
   await openDemo(page);
   await page.locator('.ivd-node[data-node="n3"] .ivd-header').click();
   await expect(page.locator('.ivp-node')).toHaveCount(0);
-  await page
+  const x = page
     .locator('.ivd-node[data-node="n3"]')
-    .getByRole('button', { name: 'Remove plugin' })
-    .click();
+    .getByRole('button', { name: 'Remove plugin' });
+  const ask = page.getByRole('alertdialog', { name: 'Remove plugin' });
+  // No keeps the plugin.
+  await x.click();
+  await expect(ask).toContainText('Are you sure you want to delete this plugin?');
+  await ask.getByRole('button', { name: 'No' }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(page.locator('.ivd-node[data-node="n3"]')).toHaveCount(1);
+  // Yes removes it.
+  await x.click();
+  await ask.getByRole('button', { name: 'Yes' }).click();
   await expect(page.locator('.ivd-node[data-node="n3"]')).toHaveCount(0);
 });
 

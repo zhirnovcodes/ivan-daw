@@ -20,6 +20,7 @@ import {
   MASTER_PLUGIN,
   type PortRef,
 } from '../model/project';
+import { askYesNo } from '../panels/dialog';
 import { mountParamStrip, stripParams } from '../panels/paramStrip';
 import { ensureW95, titleBar } from '../panels/w95';
 import {
@@ -306,12 +307,19 @@ export const mountCanvas: MountUi = (root) => {
   /** Port hit radius in world px: never under PORT_HIT_R screen px when zoomed out. */
   const hitR = (): number => PORT_HIT_R / Math.min(1, camera.peek().z);
 
-  /** The pan limit (v1.1.2): the view centre stays inside the box around all nodes. */
+  /**
+   * The pan limit (v1.1.2): the view centre stays inside the box around all nodes and, since
+   * 2026-12-05, all sticky notes. Also sizes the scrollbars and the mobile fit-all view.
+   */
   const nodeBounds = (): Rect | undefined => {
+    const p = project.peek();
     const boxes: Rect[] = [];
-    for (const n of project.peek().nodes) {
+    for (const n of p.nodes) {
       const sz = sizeOf(n.id);
       boxes.push({ left: n.x, top: n.y, right: n.x + sz.w, bottom: n.y + sz.h });
+    }
+    for (const n of p.notes ?? []) {
+      boxes.push({ left: n.x, top: n.y, right: n.x + n.w, bottom: n.y + n.h });
     }
     return boundsOf(boxes);
   };
@@ -707,7 +715,7 @@ export const mountCanvas: MountUi = (root) => {
     };
   }
 
-  /** Title bar: on / off box, name, `?`, `_` (plugins with a UI), `X` (not Master; greyed in play-only and mobile). */
+  /** Title bar: on / off box, name, `?`, `_` (plugins with a UI), `X` (asks first; not Master; greyed in play-only and mobile). */
   function buildTitle(id: string, v: NodeView): void {
     v.el.querySelector(':scope > .w95-titlebar')?.remove();
     const isMaster = v.plugin === MASTER_PLUGIN;
@@ -728,7 +736,14 @@ export const mountCanvas: MountUi = (root) => {
       buttons.push({
         label: 'X',
         title: 'Remove plugin',
-        onClick: () => removeNode(id),
+        // Asks first (2026-12-05); the box sits above everything (z-index 2000).
+        onClick: () => {
+          void askYesNo('Remove plugin', 'Are you sure you want to delete this plugin?').then(
+            (yes) => {
+              if (yes) removeNode(id);
+            },
+          );
+        },
         ...(locked ? { disabled: true } : {}),
       });
     }

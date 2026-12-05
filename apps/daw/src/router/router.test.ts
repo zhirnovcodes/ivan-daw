@@ -431,6 +431,27 @@ describe('transport', () => {
     ]);
   });
 
+  it('a target that becomes ready late gets the notes its source holds, after the transport', async () => {
+    const gen = ready('n1');
+    await deps.value.scheduler.play();
+    gen.emit({ type: 'midi', time: 0.5, bytes: [0x90, 36, 100] });
+    gen.emit({ type: 'midi', time: 0.6, bytes: [0x90, 40, 100] });
+    gen.emit({ type: 'midi', time: 0.7, bytes: [0x80, 40, 0] });
+    ctx.currentTime = 1;
+    clock = 1;
+    const syn = ready('n2');
+    expect(syn.got.map((e) => e.type)).toEqual(['transport', 'midi']);
+    expect(syn.got[1]).toEqual({ type: 'midi', time: 1, bytes: [0x90, 36, 100], port: 'in' });
+  });
+
+  it('a held note released by CC 123 is not handed to a late target', () => {
+    const gen = ready('n1');
+    gen.emit({ type: 'midi', time: 0.5, bytes: [0x90, 36, 100] });
+    gen.emit({ type: 'midi', time: 0.6, bytes: [0xb0, 123, 0] });
+    const syn = ready('n2');
+    expect(syn.got).toEqual([]);
+  });
+
   it('a node that is not ready gets nothing', async () => {
     const gen = ready('n1');
     await deps.value.scheduler.play();

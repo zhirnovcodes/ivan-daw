@@ -100,6 +100,10 @@ test('mobile + dev: small Add plugin and Sticky note under the top panel; notes 
   const sticky = page.getByRole('button', { name: 'Sticky note' });
   await expect(add).toBeVisible();
   await expect(sticky).toBeVisible();
+  // The presets panel sits above the lower scrollbar, not over it.
+  const presets = await page.locator('.ivp-presets').boundingBox();
+  const hbar = await page.locator('.ivd-sbar.h').boundingBox();
+  expect(presets && hbar && presets.y + presets.height <= hbar.y).toBe(true);
   // Under the panel, right-aligned with it, and small.
   const top = await page.locator('#ivd-top').boundingBox();
   const box = await sticky.boundingBox();
@@ -147,7 +151,22 @@ test('mobile + dev: plugins move, cables can be removed and drawn, nothing is co
   expect(await camera()).toEqual(cam);
 
   // Pick cable c1 (n1 → n2) and delete it.
-  await page.locator('.ivd-cable-g[data-cable="c1"] .ivd-hit').click({ force: true });
+  // Click a point on the cable that nothing (such as the presets panel) covers.
+  const spot = await page.evaluate(() => {
+    const hit = document.querySelector<SVGPathElement>('.ivd-cable-g[data-cable="c1"] .ivd-hit');
+    if (!hit) return undefined;
+    const m = hit.getScreenCTM();
+    const len = hit.getTotalLength();
+    for (let i = 1; i < 20; i++) {
+      const p = hit.getPointAtLength((len * i) / 20);
+      const x = (m?.a ?? 1) * p.x + (m?.e ?? 0);
+      const y = (m?.d ?? 1) * p.y + (m?.f ?? 0);
+      if (document.elementFromPoint(x, y) === hit) return { x, y };
+    }
+    return undefined;
+  });
+  if (!spot) throw new Error('cable c1 is covered');
+  await page.mouse.click(spot.x, spot.y);
   await page.keyboard.press('Delete');
   expect((await project())?.cables.map((c) => c.id)).toEqual(['c2']);
 
@@ -187,7 +206,11 @@ test('mobile + dev: plugins can be edited (parameters, volume, on / off, remove)
   // At this width Master's window overlaps the synth's X, so click the button itself.
   await expect(n2.getByRole('button', { name: 'Remove plugin' })).toBeEnabled();
   await n2.getByRole('button', { name: 'Remove plugin' }).dispatchEvent('click');
-  expect(await node('n2')).toBeUndefined();
+  await page
+    .getByRole('alertdialog', { name: 'Remove plugin' })
+    .getByRole('button', { name: 'Yes' })
+    .click();
+  await expect.poll(() => node('n2')).toBeUndefined();
 });
 
 test.describe('on a touch screen', () => {

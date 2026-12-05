@@ -6,6 +6,7 @@
 
 import { effect } from '@preact/signals-core';
 import type { Note } from '../model/project';
+import { askYesNo } from '../panels/dialog';
 import { titleBar } from '../panels/w95';
 import { editNote, moveNote, removeNote, resizeNote, setNoteText } from '../store/actions';
 import { camera, editingNote, isMobile, mode, project } from '../store/store';
@@ -50,7 +51,20 @@ export function mountNotes(layer: HTMLElement): () => void {
     el.dataset.note = note.id;
     const buttons = readOnly()
       ? []
-      : [{ label: 'X' as const, title: 'Delete note', onClick: () => removeNote(note.id) }];
+      : [
+          {
+            label: 'X' as const,
+            title: 'Delete note',
+            onClick: () => {
+              // Asks first (2026-12-05), like a plugin's X.
+              void askYesNo('Delete note', 'Are you sure you want to delete this note?').then(
+                (yes) => {
+                  if (yes) removeNote(note.id);
+                },
+              );
+            },
+          },
+        ];
     const { bar } = titleBar('Note', buttons);
     const body = document.createElement('div');
     body.className = 'ivd-note-body w95-scroll';

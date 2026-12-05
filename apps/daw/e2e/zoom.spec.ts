@@ -130,3 +130,40 @@ test('panning stops half a screen past the outermost node', async ({ page }) => 
   await scroll(0, -1000);
   expect((await edges()).top).toBeCloseTo(mid.y, 0);
 });
+
+test('sticky notes widen the pan limit like plugins', async ({ page }) => {
+  await openDemo(page);
+  const c = await box(page, '.ivd-canvas');
+  const mid = { x: c.x + c.width / 2, y: c.y + c.height / 2 };
+  await page.getByRole('button', { name: 'Sticky note' }).click();
+  await page.keyboard.press('Escape');
+  const note = page.locator('.ivd-note[data-note]');
+  const scrollRight = () =>
+    page.evaluate(() => {
+      const el = document.querySelector('.ivd-canvas');
+      for (let i = 0; i < 10; i++) {
+        el?.dispatchEvent(
+          new WheelEvent('wheel', { deltaX: 1000, bubbles: true, cancelable: true }),
+        );
+      }
+    });
+  // Drag the note to the right edge and scroll as far right as allowed, a few times: each pass
+  // carries it further out, past every plugin, since the note moves the limit.
+  for (let i = 0; i < 3; i++) {
+    const t = await box(page, '.ivd-note[data-note] > .w95-titlebar');
+    await page.mouse.move(t.x + 20, t.y + t.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(c.x + c.width - 120, t.y + t.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await scrollRight();
+  }
+  const edges = await page.evaluate(() => {
+    const right = (sel: string) =>
+      Math.max(...[...document.querySelectorAll(sel)].map((n) => n.getBoundingClientRect().right));
+    return { note: right('.ivd-note[data-note]'), nodes: right('.ivd-node') };
+  });
+  expect(edges.note).toBeGreaterThan(edges.nodes);
+  // The note is the outermost thing, so the pan stops with its right edge mid-view.
+  expect(edges.note).toBeCloseTo(mid.x, 0);
+  await expect(note).toHaveCount(1);
+});
